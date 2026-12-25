@@ -1,0 +1,27 @@
+{
+  "raw": 1000,
+  "kept": 846,
+  "dropped": {
+    "duplicate text": 79,
+    "ambiguous: no labelled total": 27,
+    "ambiguous: name": 12,
+    "ambiguous: tax_price": 9,
+    "ambiguous: quantity": 8,
+    "ambiguous: total_price": 4,
+    "ambiguous: price": 3,
+    "ambiguous: item discount": 3,
+    "ambiguous: cashprice": 2,
+    "ambiguous: structure": 2,
+    "ambiguous: subtotal_price": 2,
+    "ambiguous: unit_price": 1,
+    "ambiguous: discount_price": 1,
+    "ambiguous: creditcardprice": 1
+  },
+  "near_duplicate_groups": 42,
+  "splits": {
+    "sft": 300,
+    "mine": 160,
+    "dev": 86,
+    "test": 300
+  }
+}

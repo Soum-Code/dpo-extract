@@ -1,0 +1,28 @@
+{
+  "method": "Claude read 50 random test receipts (seed 2026) against their labels, before any test scores existed",
+  "receipts": 50,
+  "facts": 713,
+  "disputed_receipts": 6,
+  "disputed_facts": 9,
+  "fact_error_rate": 0.0126,
+  "disputes": {
+    "validation-56": [
+      "quantity glued to name: '.x1' (2 facts)"
+    ],
+    "train-45": [
+      "two item names split wrongly (2 facts)"
+    ],
+    "train-648": [
+      "item code glued to the name, so it was not removed (1 fact)"
+    ],
+    "validation-41": [
+      "one name line attached to the wrong item (2 facts)"
+    ],
+    "train-439": [
+      "receipt discount also labelled as an item discount (1 fact)"
+    ],
+    "train-163": [
+      "'Other' payment labelled as e-money (1 fact)"
+    ]
+  }
+}

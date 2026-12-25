@@ -1,0 +1,38 @@
+[project]
+name = "dpo-extract"
+version = "0.1.0"
+description = "Does DPO on content errors beat extra SFT for receipt-to-JSON extraction?"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.121.2",
+  "llama-cpp-python==0.3.29",
+  "numpy>=2.0",
+  "pydantic==2.12.4",
+  "scipy>=1.14",
+  "uvicorn==0.38.0",
+]
+
+[dependency-groups]
+dev = ["httpx==0.28.1", "pytest==9.0.1", "ruff==0.14.6"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["dpo_extract"]
+
+# Prebuilt CPU wheels, so no compiler is needed on Windows.
+[[tool.uv.index]]
+name = "llama-cpp"
+url = "https://abetlen.github.io/llama-cpp-python/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+llama-cpp-python = { index = "llama-cpp" }
