@@ -80,8 +80,10 @@ flowchart LR
 | NuExtract-2.0-2B + grammar | 60.2 | 3.5 | 100.0 |
 | Qwen2.5-1.5B, 3 examples + grammar | 55.9 | 3.5 | 95.3 |
 | Qwen2.5-1.5B, 3 examples | 52.6 | 2.3 | 83.7 |
+| Qwen2.5-1.5B, no examples + grammar | 36.9 | 0.0 | 87.2 |
+| Qwen2.5-1.5B, no examples | 0.0 | 0.0 | 0.0 |
 
-All are Q4_K_M files run with llama.cpp. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. NuExtract was never told that `38.636` means 38,636 here, which costs it many amounts. The grammar does not reach 100% on the base model because some replies loop until the token limit.
+All are Q4_K_M files run with llama.cpp. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. NuExtract was never told that `38.636` means 38,636 here, which costs it many amounts. The grammar does not reach 100% on the base model because some replies loop until the token limit. With no examples and no grammar the model writes amounts as text (`"72.000"`), so every reply breaks the schema.
 
 ## Run it
 
