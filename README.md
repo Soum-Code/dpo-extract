@@ -69,13 +69,15 @@ flowchart LR
 | Data, scorer, local API, training and evaluation code | Done and tested |
 | Dev baselines | Few-shot base and NuExtract scored |
 | SFT, DPO and SFT-continued on a T4 | Not run yet; only a tiny random model has gone through the pipeline |
-| Test-set results | Not measured yet |
+| Test baselines | NuExtract scored; few-shot base still running |
+| Test results for the trained models | Not measured yet |
 | Laptop speed | Not measured yet |
 
 ## Dev baselines (86 receipts)
 
 | System | Field micro-F1 | Exact receipt | Schema valid |
 |---|---|---|---|
+| NuExtract-2.0-2B, amounts copied as text | 66.8 | 2.3 | 98.8 |
 | NuExtract-2.0-2B | 60.6 | 3.5 | 98.8 |
 | NuExtract-2.0-2B + grammar | 60.2 | 3.5 | 100.0 |
 | Qwen2.5-1.5B, 3 examples + grammar | 55.9 | 3.5 | 95.3 |
@@ -83,7 +85,17 @@ flowchart LR
 | Qwen2.5-1.5B, no examples + grammar | 36.9 | 0.0 | 87.2 |
 | Qwen2.5-1.5B, no examples | 0.0 | 0.0 | 0.0 |
 
-All are Q4_K_M files run with llama.cpp. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. NuExtract was never told that `38.636` means 38,636 here, which costs it many amounts. The grammar does not reach 100% on the base model because some replies loop until the token limit. With no examples and no grammar the model writes amounts as text (`"72.000"`), so every reply breaks the schema.
+All are Q4_K_M files run with llama.cpp. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. NuExtract was never told that `38.636` means 38,636 here, which costs it many amounts. In the "copied as text" row it copies each amount as printed and this project's number rules convert it, so that is the fairer comparison. The grammar does not reach 100% on the base model because some replies loop until the token limit. With no examples and no grammar the model writes amounts as text (`"72.000"`), so every reply breaks the schema.
+
+## Test baselines (300 receipts)
+
+| System | Field micro-F1 | Exact receipt | Schema valid |
+|---|---|---|---|
+| NuExtract-2.0-2B, amounts copied as text | 64.9 | 3.7 | 99.0 |
+| NuExtract-2.0-2B + grammar | 55.4 | 3.3 | 99.0 |
+| NuExtract-2.0-2B | 55.2 | 3.3 | 98.3 |
+
+Few-shot Qwen will be added when its run finishes. Nothing is tuned on these receipts.
 
 ## Run it
 
