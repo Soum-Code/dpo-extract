@@ -69,7 +69,7 @@ flowchart LR
 | Data, scorer, local API, training and evaluation code | Done and tested |
 | Dev baselines | Few-shot base and NuExtract scored |
 | SFT, DPO and SFT-continued on a T4 | Not run yet; only a tiny random model has gone through the pipeline |
-| Test baselines | NuExtract scored; few-shot base still running |
+| Test baselines | Few-shot base and NuExtract scored |
 | Test results for the trained models | Not measured yet |
 | Laptop speed | Not measured yet |
 
@@ -94,8 +94,10 @@ All are Q4_K_M files run with llama.cpp. F1 counts every wrong, missing and inve
 | NuExtract-2.0-2B, amounts copied as text | 64.9 | 3.7 | 99.0 |
 | NuExtract-2.0-2B + grammar | 55.4 | 3.3 | 99.0 |
 | NuExtract-2.0-2B | 55.2 | 3.3 | 98.3 |
+| Qwen2.5-1.5B, 3 examples + grammar | 54.9 | 3.3 | 88.7 |
+| Qwen2.5-1.5B, 3 examples | 49.2 | 3.3 | 72.7 |
 
-Few-shot Qwen will be added when its run finishes. Nothing is tuned on these receipts.
+The grammar adds 5.7 points to few-shot Qwen (95% interval +3.8 to +7.9). Nothing is tuned on these receipts.
 
 ## Run it
 
