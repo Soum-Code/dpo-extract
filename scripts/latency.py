@@ -23,7 +23,8 @@ def main() -> None:
     with Path("data/dev.jsonl").open(encoding="utf-8") as f:
         texts = [json.loads(line)["text"] for line in f][: a.n]
     engine = Engine(a.model, a.threads)
-    engine.extract(texts[0])  # warm-up; also caches the shared system prompt, as in the server
+    # Not a measured receipt: llama.cpp would reuse its prompt. Caches only the system prompt.
+    engine.extract("warm up 1.000")
     outs = [engine.extract(t) for t in texts]
     seconds = np.array([o.seconds for o in outs])
     result = {

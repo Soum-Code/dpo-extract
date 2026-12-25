@@ -65,6 +65,13 @@ def test_wrong_value_is_both_false_positive_and_false_negative():
     assert counts(GOLD.model_copy(update={"total": 1})) == (6, 7, 7)
 
 
+def test_huge_number_against_decimal_gold_is_wrong_not_a_crash():
+    pred, _ = parse_output(dumps(receipt(total=1)).replace('"total":1', '"total":' + "9" * 400))
+    assert pred is not None
+    s = score_doc(pred, receipt(total=48982.68))
+    assert (s["tp"]["total"], s["p"]["total"], s["g"]["total"]) == (0, 1, 1)
+
+
 def test_invented_value():
     s = score_doc(GOLD.model_copy(update={"tax": 0}), GOLD)
     assert (s["invented"], s["null_slots"], s["exact"]) == (1, 8, False)

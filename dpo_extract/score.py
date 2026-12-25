@@ -36,7 +36,10 @@ def parse_output(raw: str) -> tuple[Receipt | None, bool]:
 def _same(field: str, a, b) -> bool:
     if a is None or b is None:
         return False
-    return norm_name(a) == norm_name(b) if field == "name" else abs(a - b) < 0.005
+    if field == "name":
+        return norm_name(a) == norm_name(b)
+    # Comparing, unlike a - b, cannot overflow when a model repeats digits past the float range.
+    return b - 0.005 < a < b + 0.005
 
 
 def _pair(pred: list, gold: list, value) -> list[tuple[int, int]]:
