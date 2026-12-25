@@ -1,17 +1,76 @@
 # DPO-Extract
 
-Turns receipt text into strict JSON with a 1.5B model that runs on a laptop CPU, and tests one question:
+Turns receipt text into strict, typed JSON with a 1.5B open model, served on a laptop CPU.
+
+It is also an experiment with one question:
 
 > A grammar can already force valid JSON. Does DPO on the model's own *content* errors then beat the same amount of extra supervised training?
+
+**Training has not run yet**, so there is no answer so far. The [status](#status) table shows what is finished.
+
+## What it does
+
+Input, a real receipt from the dev set:
+
+```text
+1 Viet Milk Coffee 18,000
++Ice
++S
++strong
+Subtotal 18.000
+Total 18.000
+CASH 19.000
+Kembalian 1.000
+```
+
+The correct answer the model is scored against:
+
+```json
+{
+  "items": [
+    {
+      "name": "Viet Milk Coffee",
+      "quantity": 1,
+      "unit_price": null,
+      "discount": null,
+      "price": 18000,
+      "modifiers": [
+        {"name": "+Ice", "price": null},
+        {"name": "+S", "price": null},
+        {"name": "+strong", "price": null}
+      ]
+    }
+  ],
+  "subtotal": 18000, "discount": null, "service_charge": null, "tax": null,
+  "total": 18000, "cash": 19000, "change": 1000, "card": null, "e_money": null
+}
+```
+
+The hard part is meaning, not brackets. `18,000` and `18.000` are the same amount, `Kembalian` is change, and `+Ice` belongs to the coffee. Anything not printed must be `null`, never guessed.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Real and synthetic receipts] --> B[QLoRA SFT]
+    B --> C[Sample answers on unseen receipts]
+    C --> D[Pairs: correct vs valid but wrong]
+    D --> E[DPO]
+    D --> F[SFT-continued: the control]
+    B & E & F --> G[GGUF Q4_K_M]
+    G --> H[Score on 300 real receipts]
+    G --> I[FastAPI on a laptop CPU]
+```
 
 ## Status
 
 | Part | State |
 |---|---|
-| Data, scorer, grammar-constrained serving, training and evaluation code | Done and tested |
-| Baselines on the dev set | Few-shot base and NuExtract scored (below) |
-| SFT, DPO and SFT-continued on a T4 | **Not run yet.** Only a tiny random model has gone through the pipeline |
-| Test-set results and laptop speed | Not measured yet |
+| Data, scorer, local API, training and evaluation code | Done and tested |
+| Dev baselines | Few-shot base and NuExtract scored |
+| SFT, DPO and SFT-continued on a T4 | Not run yet; only a tiny random model has gone through the pipeline |
+| Test-set results | Not measured yet |
+| Laptop speed | Not measured yet |
 
 ## Dev baselines (86 receipts)
 
@@ -22,7 +81,7 @@ Turns receipt text into strict JSON with a 1.5B model that runs on a laptop CPU,
 | Qwen2.5-1.5B, 3 examples + grammar | 55.9 | 3.5 | 95.3 |
 | Qwen2.5-1.5B, 3 examples | 52.6 | 2.3 | 83.7 |
 
-All are Q4_K_M files run with llama.cpp. NuExtract was never told that `38.636` means 38,636 here, which costs it many amounts. The grammar does not reach 100% on the base model because some replies loop until the token limit.
+All are Q4_K_M files run with llama.cpp. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. NuExtract was never told that `38.636` means 38,636 here, which costs it many amounts. The grammar does not reach 100% on the base model because some replies loop until the token limit.
 
 ## Run it
 
@@ -43,7 +102,7 @@ $body = @{ text = "2x TEH BOTOL 10.000`nTOTAL 10.000`nTUNAI 20.000`nKEMBALI 10.0
 Invoke-RestMethod http://127.0.0.1:8000/extract -Method Post -ContentType application/json -Body $body
 ```
 
-The server handles one request at a time. Set `$env:THREADS` to change the thread count (default 8).
+The download is the untrained base model (1.1 GB), which still makes many mistakes. The server handles one request at a time. Set `$env:THREADS` to change the thread count (default 8).
 
 ## Reproduce the experiment
 
@@ -56,14 +115,29 @@ python kaggle/push.py evaluate --splits dev,test --runs sft,dpo,sft-continued,sf
 uv run python scripts/report.py --split test
 ```
 
-Copy the evaluation output's `results/` folder here before the last command. `scripts/build_cord.py` and `scripts/build_synth.py` rebuild the data.
+Copy the evaluation output's `results/` folder here before the last command. To rebuild the data, run `scripts/build_cord.py` (add `--with pyarrow --with huggingface-hub` to `uv run`), then `scripts/build_synth.py`.
 
-## How it is kept fair
+## How the comparison is kept fair
 
 - **Real test data:** 300 [CORD](https://github.com/clovaai/cord) receipts. Repeated texts are removed and near-duplicates never cross splits. Synthetic receipts are used only for training.
-- **Preference pairs:** chosen is the correct answer. Rejected is the SFT model's own output that fits the schema but has a wrong value.
+- **Preference pairs:** chosen is the correct answer. Rejected is the SFT model's own output that fits the schema but has a wrong value. At most 20% of pairs may use broken JSON instead.
 - **Control:** SFT-continued sees the same prompts, correct answers and number of steps as DPO.
 - **Rule fixed in advance:** DPO "helped" only if the 95% paired bootstrap interval against SFT-continued is above zero.
 - **Label noise:** in a check of 50 test receipts, 9 of 713 labelled values were disputable (1.3%). Smaller differences than that mean little.
 
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `dpo_extract/` | Schema, number rules, prompt, scorer, llama.cpp engine and API |
+| `scripts/` | Build the data, run a model over a split, write the results table, measure speed |
+| `train/` | SFT, pair mining, DPO and its control |
+| `kaggle/` | Run training and evaluation as private Kaggle kernels |
+| `data/`, `results/` | Final splits, saved predictions and scores |
+| `tests/` | Fast tests that need no model or GPU |
+
 [SPEC.md](SPEC.md) has the full design and decision rules. [MODEL_CARD.md](MODEL_CARD.md) covers data, limits and licences.
+
+## Credits
+
+Receipt annotations come from [CORD v2](https://github.com/clovaai/cord) by Clova AI (CC BY 4.0), converted to a new schema. The base model is [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) (Apache 2.0).
