@@ -11,3 +11,7 @@ def test_text_amounts_become_numbers():
     got, _ = parse_output(convert_text_amounts(json.dumps(d)))
     assert (got.total, got.items[0].price, got.items[0].quantity) == (14000, 5000, 1)
     assert convert_text_amounts("{broken") == "{broken"
+
+
+def test_converted_output_can_always_be_written():
+    convert_text_amounts(r'{"name": "\ud800"}').encode("utf-8")

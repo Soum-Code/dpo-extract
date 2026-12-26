@@ -43,6 +43,7 @@ CORD v2 by Clova AI (Park et al., 2019) is licensed CC BY 4.0. This project uses
 ## Known limits
 
 - About 4 in 10 test receipts have at least one wrong field. The model sometimes returns card digits as the amount paid.
+- Two dev receipts (`train-421`, `train-435`) have a printed tax amount but a `null` label, because the data builder drops amounts printed beside a percentage. This lowers the three trained models' dev F1 by about 0.1. No test receipt is affected.
 - One training seed was run, so the intervals cover the choice of receipts, not variation between training runs.
 - Removing ambiguous receipts makes the test set somewhat easier than raw CORD.
 - CORD's text covers only annotated words, so shop headers and most clutter are missing. Text straight from an OCR engine will be harder.

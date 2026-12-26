@@ -1,6 +1,7 @@
 """Local extraction API.
 
-Run: $env:MODEL_PATH="models/dpo-q4_k_m.gguf"; python -m uvicorn dpo_extract.server:app
+Run: $env:MODEL_PATH = "models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+     uv run uvicorn dpo_extract.server:app
 """
 
 import os
@@ -9,6 +10,8 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, StringConstraints
 
 from .engine import Engine, TooLong
@@ -25,6 +28,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="DPO-Extract", lifespan=lifespan)
 
 
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_: Request, exc: RequestValidationError) -> JSONResponse:
+    # The default reply echoes the input, which fails to encode for a lone surrogate or NaN.
+    detail = [{k: e[k] for k in ("type", "loc", "msg")} for e in exc.errors()]
+    return JSONResponse({"detail": detail}, status_code=422)
+
+
 class ExtractRequest(BaseModel):
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
 
@@ -36,7 +46,8 @@ class ExtractResponse(BaseModel):
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+async def health() -> dict[str, str]:
+    # async: a sync route would wait for a worker thread behind queued extractions.
     return {"status": "ok"}
 
 

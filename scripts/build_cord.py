@@ -29,7 +29,8 @@ def download() -> None:
 
     fs = HfFileSystem()
     RAW.parent.mkdir(parents=True, exist_ok=True)
-    with RAW.open("w", encoding="utf-8") as out:
+    part = RAW.with_suffix(".part")  # renamed at the end, so a broken download is never used
+    with part.open("w", encoding="utf-8") as out:
         for path in sorted(fs.glob(f"{REPO}/**/*.parquet")):
             split = path.split("/")[-1].split("-")[0]
             with fs.open(path, block_size=2**20) as f:
@@ -37,6 +38,7 @@ def download() -> None:
             for gt in column.to_pylist():
                 row = {"split": split, "gt": json.loads(gt)}
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
+    part.replace(RAW)
 
 
 def ocr_text(gt: dict) -> str:

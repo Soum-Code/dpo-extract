@@ -29,7 +29,11 @@ PAIRS = [
     ("base-3shot+grammar", "base-3shot"),
     ("sft+grammar", "sft"),
     ("dpo+grammar", "dpo"),
+    ("sft+grammar", "sft-f16+grammar"),
     ("dpo+grammar", "dpo-f16+grammar"),
+    ("sft-continued+grammar", "sft-continued-f16+grammar"),
+    # Added after the test scores were seen: is the first comparison an effect of quantising?
+    ("dpo-f16+grammar", "sft-continued-f16+grammar"),
 ]
 
 

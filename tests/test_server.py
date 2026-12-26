@@ -36,3 +36,10 @@ def test_extract(client):
 )
 def test_errors(client, text, code):
     assert client.post("/extract", json={"text": text}).status_code == code
+
+
+@pytest.mark.parametrize("body", [r'{"text": "\ud800 TEA"}', '{"text": NaN}'])
+def test_input_that_cannot_be_echoed_is_422(client, body):
+    r = client.post("/extract", content=body, headers={"content-type": "application/json"})
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["loc"] == ["body", "text"]

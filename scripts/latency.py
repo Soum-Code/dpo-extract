@@ -1,6 +1,6 @@
 """Measure CPU speed of one GGUF on fixed dev receipts. Close other heavy programs first.
 
-Run: python scripts/latency.py --model models/dpo-q4_k_m.gguf
+Run: python scripts/latency.py --model models/qwen2.5-1.5b-instruct-q4_k_m.gguf
 """
 
 import argparse

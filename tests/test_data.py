@@ -1,12 +1,15 @@
 """Checks on the committed data and on the CORD label conversion."""
 
 import json
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from dpo_extract.normalize import parse_amount
 from dpo_extract.schema import Receipt
+from scripts import build_cord
 from scripts.build_cord import SIMILAR, Ambiguous, one, shingles, to_receipt, unrecoverable
 
 SPLITS = {
@@ -48,3 +51,18 @@ def test_conflicting_labels_are_dropped():
 def test_ids_are_unique():
     ids = [r["id"] for rows in SPLITS.values() for r in rows]
     assert len(ids) == len(set(ids))
+
+
+def test_broken_download_leaves_no_raw_file(tmp_path, monkeypatch):
+    def fail(*_, **__):
+        raise ConnectionError
+
+    fs = SimpleNamespace(glob=lambda _: ["data/train-0.parquet"], open=fail)
+    hub = SimpleNamespace(HfFileSystem=lambda: fs)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    monkeypatch.setitem(sys.modules, "pyarrow", SimpleNamespace(parquet=None))
+    monkeypatch.setitem(sys.modules, "pyarrow.parquet", SimpleNamespace())
+    monkeypatch.setattr(build_cord, "RAW", tmp_path / "raw.jsonl")
+    with pytest.raises(ConnectionError):
+        build_cord.download()
+    assert not build_cord.RAW.exists()

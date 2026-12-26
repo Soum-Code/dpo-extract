@@ -51,7 +51,7 @@ def convert_text_amounts(raw: str) -> str:
         return value
 
     try:
-        return json.dumps(fix("", json.loads(raw)), ensure_ascii=False)
+        return json.dumps(fix("", json.loads(raw)))
     except ValueError:
         return raw
 

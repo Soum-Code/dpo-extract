@@ -78,7 +78,7 @@ flowchart LR
 
 ## Training
 
-Field micro-F1 on the 86 dev receipts, measured during training with the 4-bit model and no grammar, so not directly comparable with the llama.cpp tables:
+Field micro-F1 on the 86 dev receipts, measured during training with the merged half-precision model and no grammar, so not directly comparable with the llama.cpp tables:
 
 | Model | Learning rate | Dev F1 |
 |---|---|---|
@@ -110,14 +110,15 @@ Field micro-F1 on the 86 dev receipts, measured during training with the 4-bit m
 | DPO minus SFT | +0.3 | -0.5 to +1.1 |
 | SFT-continued minus SFT | -0.4 | -1.8 to +0.6 |
 | SFT minus few-shot base | +37.3 | +33.6 to +41.2 |
-| SFT minus NuExtract, amounts as text | +27.4 | +24.8 to +30.0 |
+| SFT minus NuExtract, amounts as text (no grammar) | +27.4 | +24.8 to +30.0 |
 | SFT: grammar on minus off | +0.4 | 0.0 to +1.1 |
 | Few-shot base: grammar on minus off | +5.7 | +3.8 to +7.9 |
 
 All are Q4_K_M files run with llama.cpp, and every row in the second table uses the grammar unless it says otherwise. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. The full tables, including F16 runs, are in [results/test.md](results/test.md).
 
 - **After fine-tuning the grammar hardly matters.** It helps the base model a lot, but the SFT model already writes valid JSON 99% of the time.
-- **Shrinking to 4 bits may cost a little.** The F16 versions score 0.5 (SFT) to 1.6 (SFT-continued) points higher.
+- **Shrinking to 4 bits costs some accuracy.** The loss is clear for DPO (-0.9, interval -1.9 to -0.1) and SFT-continued (-1.6, -2.9 to -0.4), but not for SFT (-0.5, -2.0 to +1.5).
+- **Most of DPO's small lead comes from that loss.** At F16, DPO minus SFT-continued is only +0.1 (-0.9 to +1.2). This check was added after the test scores were seen.
 - **NuExtract was not fine-tuned here,** and was never told that `38.636` means 38,636. In the "copied as text" row it copies each amount as printed and this project's number rules convert it, which is the fairer comparison.
 
 ### What the SFT model still gets wrong
@@ -184,6 +185,7 @@ Training needs a Kaggle account with an API token in `kaggle.json`, and `pip ins
 ```powershell
 $env:PYTHONPATH = "."
 python kaggle/push.py train --push
+# Wait until the training kernel has finished (about 3 hours), then:
 python kaggle/push.py evaluate --splits dev,test --runs sft,dpo,sft-continued,sft-f16,dpo-f16,sft-continued-f16 --push
 uv run python scripts/report.py --split test
 ```

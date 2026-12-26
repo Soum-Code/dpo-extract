@@ -74,7 +74,7 @@ Every fine-tuned or base row runs with grammar off and on. The schema is written
 ## Metrics
 
 - **Headline:** field micro-F1 with grammar on.
-- **Also:** macro-F1, exact-record match, invented-value rate on fields where gold is `null`, parse rate, Pydantic validity, and arithmetic consistency (items against subtotal and total).
+- **Also:** macro-F1, exact-record match, invented-value rate on fields where gold is `null`, parse rate, Pydantic validity, and arithmetic consistency (items against subtotal and total; not implemented).
 - **List items:** one-to-one matching that maximises matched fields. Unmatched predicted items are false positives, unmatched gold items are false negatives.
 - **Normalisation:** case, whitespace and number format, defined once and unit-tested.
 - **Uncertainty:** 10,000 paired bootstrap resamples over receipts.

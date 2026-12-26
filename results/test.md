@@ -25,6 +25,9 @@
 | base-3shot+grammar minus base-3shot | +5.7 | +3.8 to +7.9 | better |
 | sft+grammar minus sft | +0.4 | +0.0 to +1.1 | no clear difference |
 | dpo+grammar minus dpo | +0.3 | +0.0 to +0.9 | no clear difference |
+| sft+grammar minus sft-f16+grammar | -0.5 | -2.0 to +1.5 | no clear difference |
 | dpo+grammar minus dpo-f16+grammar | -0.9 | -1.9 to -0.1 | worse |
+| sft-continued+grammar minus sft-continued-f16+grammar | -1.6 | -2.9 to -0.4 | worse |
+| dpo-f16+grammar minus sft-continued-f16+grammar | +0.1 | -0.9 to +1.2 | no clear difference |
 
 13 receipts repeat the items and total of a training receipt.
