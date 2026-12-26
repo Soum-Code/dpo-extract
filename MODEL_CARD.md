@@ -1,6 +1,6 @@
 # Model card: DPO-Extract
 
-**Status:** no trained model exists yet. This card describes the setup; training results are added after the Kaggle run.
+**Status:** trained, not yet scored on the test set. No weights are published. Mining found 336 content-error pairs against the 500 required, so the main model is SFT and the DPO model is exploratory.
 
 ## Intended use
 

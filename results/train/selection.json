@@ -1,0 +1,45 @@
+{
+  "pair_rule_pass": false,
+  "steps": 22,
+  "sft_dev_micro_f1": 0.9151973131821999,
+  "best": {
+    "dpo": {
+      "method": "dpo",
+      "lr": 1e-05,
+      "adapter": "dpo-cont-1e-5",
+      "micro_f1": 0.9119258322798146
+    },
+    "sft": {
+      "method": "sft",
+      "lr": 1e-05,
+      "adapter": "sft-cont-1e-5",
+      "micro_f1": 0.906790383804302
+    }
+  },
+  "runs": [
+    {
+      "method": "dpo",
+      "lr": 1e-05,
+      "adapter": "dpo-cont-1e-5",
+      "micro_f1": 0.9119258322798146
+    },
+    {
+      "method": "dpo",
+      "lr": 5e-05,
+      "adapter": "dpo-cont-5e-5",
+      "micro_f1": 0.8706896551724138
+    },
+    {
+      "method": "sft",
+      "lr": 1e-05,
+      "adapter": "sft-cont-1e-5",
+      "micro_f1": 0.906790383804302
+    },
+    {
+      "method": "sft",
+      "lr": 5e-05,
+      "adapter": "sft-cont-5e-5",
+      "micro_f1": 0.9015979814970564
+    }
+  ]
+}

@@ -6,7 +6,7 @@ It is also an experiment with one question:
 
 > A grammar can already force valid JSON. Does DPO on the model's own *content* errors then beat the same amount of extra supervised training?
 
-**Training has not run yet**, so there is no answer so far. The [status](#status) table shows what is finished.
+**Training is done; the test scores are not in yet.** The SFT model made too few mistakes to pass the pair rule for DPO, so the main result will stop at SFT. See [training](#training).
 
 ## What it does
 
@@ -68,10 +68,24 @@ flowchart LR
 |---|---|
 | Data, scorer, local API, training and evaluation code | Done and tested |
 | Dev baselines | Few-shot base and NuExtract scored |
-| SFT, DPO and SFT-continued on a T4 | Not run yet; only a tiny random model has gone through the pipeline |
+| SFT, DPO and SFT-continued on a T4 | Done (2.6 hours) |
 | Test baselines | Few-shot base and NuExtract scored |
 | Test results for the trained models | Not measured yet |
 | Laptop speed | Not measured yet |
+
+## Training
+
+Field micro-F1 on the 86 dev receipts, measured during training with the 4-bit model and no grammar, so not directly comparable with the llama.cpp tables below:
+
+| Model | Learning rate | Dev F1 |
+|---|---|---|
+| SFT | 2e-4 | 91.5 |
+| DPO | 1e-5 (chosen) | 91.2 |
+| DPO | 5e-5 | 87.1 |
+| SFT-continued | 1e-5 (chosen) | 90.7 |
+| SFT-continued | 5e-5 | 90.2 |
+
+**The pair rule failed.** Mining took 4,640 samples from the SFT model and found 336 distinct content errors; the rule fixed in advance needs 500. By that rule the main result stops at SFT. DPO and its control were still trained, on 343 pairs for 22 steps each. Their test comparison is exploratory: it cannot support a claim that DPO helps. This was written before any trained model was scored on the test set.
 
 ## Dev baselines (86 receipts)
 
@@ -138,6 +152,7 @@ Copy the evaluation output's `results/` folder here before the last command. To 
 - **Real test data:** 300 [CORD](https://github.com/clovaai/cord) receipts. Repeated texts are removed and near-duplicates never cross splits. Synthetic receipts are used only for training.
 - **Preference pairs:** chosen is the correct answer. Rejected is the SFT model's own output that fits the schema but has a wrong value. At most 20% of pairs may use broken JSON instead.
 - **Control:** SFT-continued sees the same prompts, correct answers and number of steps as DPO.
+- **Pair rule fixed in advance:** at least 500 distinct content-error pairs, otherwise the result stops at SFT. It failed with 336.
 - **Rule fixed in advance:** DPO "helped" only if the 95% paired bootstrap interval against SFT-continued is above zero.
 - **Label noise:** in a check of 50 test receipts, 9 of 713 labelled values were disputable (1.3%). Smaller differences than that mean little.
 
