@@ -6,7 +6,11 @@ It is also an experiment with one question:
 
 > A grammar can already force valid JSON. Does DPO on the model's own *content* errors then beat the same amount of extra supervised training?
 
-**Training is done; the test scores are not in yet.** The SFT model made too few mistakes to pass the pair rule for DPO, so the main result will stop at SFT. See [training](#training).
+**Answer: this run gives no evidence that it does.** On 300 real test receipts:
+
+- **Supervised fine-tuning (SFT) worked.** Field F1 rose from 54.9 (few-shot base model) to 92.2, and 59.7% of receipts came out fully correct.
+- **DPO made no clear difference.** It scored 0.7 points above the same amount of extra SFT, with a 95% interval of -0.3 to +2.1.
+- **The DPO comparison is exploratory.** The SFT model made too few mistakes to meet the minimum set in advance (336 pairs, 500 needed), so by the project's own rule the main result is the SFT model.
 
 ## What it does
 
@@ -67,15 +71,14 @@ flowchart LR
 | Part | State |
 |---|---|
 | Data, scorer, local API, training and evaluation code | Done and tested |
-| Dev baselines | Few-shot base and NuExtract scored |
 | SFT, DPO and SFT-continued on a T4 | Done (2.6 hours) |
-| Test baselines | Few-shot base and NuExtract scored |
-| Test results for the trained models | Not measured yet |
-| Laptop speed | Not measured yet |
+| Dev and test scores, trained models and baselines | Done |
+| Laptop speed | Done |
+| Trained weights | Not published |
 
 ## Training
 
-Field micro-F1 on the 86 dev receipts, measured during training with the 4-bit model and no grammar, so not directly comparable with the llama.cpp tables below:
+Field micro-F1 on the 86 dev receipts, measured during training with the 4-bit model and no grammar, so not directly comparable with the llama.cpp tables:
 
 | Model | Learning rate | Dev F1 |
 |---|---|---|
@@ -87,31 +90,71 @@ Field micro-F1 on the 86 dev receipts, measured during training with the 4-bit m
 
 **The pair rule failed.** Mining took 4,640 samples from the SFT model and found 336 distinct content errors; the rule fixed in advance needs 500. By that rule the main result stops at SFT. DPO and its control were still trained, on 343 pairs for 22 steps each. Their test comparison is exploratory: it cannot support a claim that DPO helps. This was written before any trained model was scored on the test set.
 
-## Dev baselines (86 receipts)
+## Test results (300 receipts)
 
 | System | Field micro-F1 | Exact receipt | Schema valid |
 |---|---|---|---|
-| NuExtract-2.0-2B, amounts copied as text | 66.8 | 2.3 | 98.8 |
-| NuExtract-2.0-2B | 60.6 | 3.5 | 98.8 |
-| NuExtract-2.0-2B + grammar | 60.2 | 3.5 | 100.0 |
-| Qwen2.5-1.5B, 3 examples + grammar | 55.9 | 3.5 | 95.3 |
-| Qwen2.5-1.5B, 3 examples | 52.6 | 2.3 | 83.7 |
-| Qwen2.5-1.5B, no examples + grammar | 36.9 | 0.0 | 87.2 |
-| Qwen2.5-1.5B, no examples | 0.0 | 0.0 | 0.0 |
-
-All are Q4_K_M files run with llama.cpp. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. NuExtract was never told that `38.636` means 38,636 here, which costs it many amounts. In the "copied as text" row it copies each amount as printed and this project's number rules convert it, so that is the fairer comparison. The grammar does not reach 100% on the base model because some replies loop until the token limit. With no examples and no grammar the model writes amounts as text (`"72.000"`), so every reply breaks the schema.
-
-## Test baselines (300 receipts)
-
-| System | Field micro-F1 | Exact receipt | Schema valid |
-|---|---|---|---|
+| DPO + grammar (exploratory) | 92.5 | 60.3 | 100.0 |
+| **SFT + grammar** | **92.2** | **59.7** | **99.7** |
+| SFT, no grammar | 91.8 | 59.7 | 99.0 |
+| SFT-continued + grammar | 91.8 | 61.3 | 99.7 |
 | NuExtract-2.0-2B, amounts copied as text | 64.9 | 3.7 | 99.0 |
 | NuExtract-2.0-2B + grammar | 55.4 | 3.3 | 99.0 |
 | NuExtract-2.0-2B | 55.2 | 3.3 | 98.3 |
 | Qwen2.5-1.5B, 3 examples + grammar | 54.9 | 3.3 | 88.7 |
 | Qwen2.5-1.5B, 3 examples | 49.2 | 3.3 | 72.7 |
 
-The grammar adds 5.7 points to few-shot Qwen (95% interval +3.8 to +7.9). Nothing is tuned on these receipts.
+| Comparison | F1 difference | 95% interval |
+|---|---|---|
+| DPO minus SFT-continued | +0.7 | -0.3 to +2.1 |
+| DPO minus SFT | +0.3 | -0.5 to +1.1 |
+| SFT-continued minus SFT | -0.4 | -1.8 to +0.6 |
+| SFT minus few-shot base | +37.3 | +33.6 to +41.2 |
+| SFT minus NuExtract, amounts as text | +27.4 | +24.8 to +30.0 |
+| SFT: grammar on minus off | +0.4 | 0.0 to +1.1 |
+| Few-shot base: grammar on minus off | +5.7 | +3.8 to +7.9 |
+
+All are Q4_K_M files run with llama.cpp, and every row in the second table uses the grammar unless it says otherwise. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. The full tables, including F16 runs, are in [results/test.md](results/test.md).
+
+- **After fine-tuning the grammar hardly matters.** It helps the base model a lot, but the SFT model already writes valid JSON 99% of the time.
+- **Shrinking to 4 bits may cost a little.** The F16 versions score 0.5 (SFT) to 1.6 (SFT-continued) points higher.
+- **NuExtract was not fine-tuned here,** and was never told that `38.636` means 38,636. In the "copied as text" row it copies each amount as printed and this project's number rules convert it, which is the fairer comparison.
+
+### What the SFT model still gets wrong
+
+120 of the 299 readable test answers contain an error. Claude read 30 of them, picked at random:
+
+| Kind of error | Receipts |
+|---|---|
+| Item names and extras: wrapped names, or an extra treated as an item (and the reverse) | 13 |
+| Totals and payments put in the wrong field | 9 |
+| Quantity or price of an item | 6 |
+| Items mixed up or skipped on a long receipt | 2 |
+
+In 2 of the 30 the model returned the last digits of a card number as the amount paid (`VISA 8945 47,000` gave 8945). Check amounts before relying on them.
+
+## Laptop speed
+
+SFT model, Q4_K_M, Ryzen 7 8840HS, 8 CPU threads, 30 dev receipts:
+
+| Median | 95th percentile | Output tokens per second |
+|---|---|---|
+| 9.9 s | 19.9 s | 10.9 |
+
+Tokens per second includes reading the prompt. Other programs were using about 15-25% of the CPU just before the run, so a quiet laptop may be faster.
+
+## Dev results (86 receipts)
+
+| System | Field micro-F1 | Exact receipt | Schema valid |
+|---|---|---|---|
+| DPO + grammar | 91.7 | 62.8 | 100.0 |
+| SFT + grammar | 90.8 | 64.0 | 100.0 |
+| SFT-continued + grammar | 89.7 | 59.3 | 100.0 |
+| NuExtract-2.0-2B, amounts copied as text | 66.8 | 2.3 | 98.8 |
+| Qwen2.5-1.5B, 3 examples + grammar | 55.9 | 3.5 | 95.3 |
+| Qwen2.5-1.5B, no examples + grammar | 36.9 | 0.0 | 87.2 |
+
+Fine-tuning passes its rule: the gap to the few-shot base is 34.9 points and the rule needs more than 2. DPO leads SFT-continued by 2.0 points here (+0.1 to +4.9), but learning rates were chosen on these receipts and the lead did not hold up on the test set. The remaining rows are in [results/dev.md](results/dev.md).
 
 ## Run it
 

@@ -1,0 +1,10 @@
+{
+  "model": "sft-q4_k_m.gguf",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "threads": 8,
+  "receipts": 30,
+  "llama_cpp_python": "0.3.29",
+  "p50_seconds": 9.85,
+  "p95_seconds": 19.88,
+  "output_tokens_per_second": 10.9
+}
