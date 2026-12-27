@@ -112,3 +112,13 @@ def test_summary_and_bootstrap():
     assert paired_bootstrap(good["doc_counts"], good["doc_counts"], n=100)["hi"] == 0
     with pytest.raises(ValueError):
         paired_bootstrap(good["doc_counts"], bad["doc_counts"][:2])
+
+
+def test_bootstrap_is_paired_and_covers_95_percent():
+    right, wrong = [1, 1, 1], [0, 1, 1]
+    a, b = [wrong] * 20 + [right] * 80, [right] * 100
+    same = paired_bootstrap(a, a)
+    assert (same["lo"], same["hi"]) == (0, 0)
+    # The number of wrong documents is Binomial(100, 0.2), whose 95% range is 12 to 28.
+    d = paired_bootstrap(a, b)
+    assert (d["lo"], d["hi"]) == pytest.approx((-0.28, -0.12), abs=0.011)

@@ -11,7 +11,7 @@
 | SFT-continued (control) | 91.8 | 61.3 | 99.7 |
 | Few-shot base model | 54.9 | 3.3 | 88.7 |
 
-DPO minus SFT-continued is +0.7 points (95% interval -0.3 to +2.1): no clear difference. The SFT model takes a median of 9.9 s per receipt on a Ryzen 7 8840HS with 8 threads.
+DPO minus SFT-continued is +0.7 points (95% interval -0.3 to +2.1): no clear difference. The SFT model takes a median of 9.9 s per receipt on a Ryzen 7 8840HS with 8 threads, on 30 dev receipts that are shorter than usual.
 
 ## Intended use
 
@@ -47,7 +47,7 @@ CORD v2 by Clova AI (Park et al., 2019) is licensed CC BY 4.0. This project uses
 - One training seed was run, so the intervals cover the choice of receipts, not variation between training runs.
 - Removing ambiguous receipts makes the test set somewhat easier than raw CORD.
 - CORD's text covers only annotated words, so shop headers and most clutter are missing. Text straight from an OCR engine will be harder.
-- 13 test receipts have the same items and total as a training receipt. Reports also give each comparison without them.
+- 13 test receipts have the same items and total as a training receipt. `results/test.json` also gives each comparison without them.
 - CORD is public, so the base model or NuExtract may have seen it.
 - About 1.3% of labelled test values are disputable (`results/label_audit.json`). An AI (Claude) did that check, not a human annotator.
 - Synthetic receipts are longer and tidier than real ones.

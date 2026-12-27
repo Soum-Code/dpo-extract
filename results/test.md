@@ -31,3 +31,5 @@
 | dpo-f16+grammar minus sft-continued-f16+grammar | +0.1 | -0.9 to +1.2 | no clear difference |
 
 13 receipts repeat the items and total of a training receipt.
+
+Invented covers receipt-level totals only. Unreadable answers count as inventing nothing, so a low rate means little when few answers are valid.

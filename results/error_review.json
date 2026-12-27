@@ -1,0 +1,44 @@
+{
+  "predictions": "results/test/sft+grammar.jsonl",
+  "reviewer": "Claude (AI), one main category per receipt",
+  "receipts": {
+    "names and extras": [
+      "train-488",
+      "validation-22",
+      "train-624",
+      "train-193",
+      "validation-56",
+      "test-47",
+      "test-51",
+      "validation-2",
+      "train-722",
+      "train-595",
+      "train-62",
+      "train-707",
+      "train-23"
+    ],
+    "totals and payments in the wrong field": [
+      "test-73",
+      "test-88",
+      "validation-55",
+      "train-693",
+      "train-187",
+      "train-196",
+      "train-439",
+      "train-356",
+      "train-175"
+    ],
+    "quantity or price of an item": [
+      "validation-16",
+      "test-97",
+      "validation-78",
+      "test-12",
+      "validation-76",
+      "train-85"
+    ],
+    "items mixed up or skipped on a long receipt": [
+      "train-787",
+      "train-750"
+    ]
+  }
+}

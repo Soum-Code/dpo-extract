@@ -90,6 +90,11 @@ def main() -> None:
             nums = [f"{100 * d[k]:+.1f}" for k in ("delta", "lo", "hi")]
             lines.append(f"| {a} minus {b} | {nums[0]} | {nums[1]} to {nums[2]} | {verdict(d)} |")
     lines += ["", f"{len(seen)} receipts repeat the items and total of a training receipt."]
+    lines += [
+        "",
+        "Invented covers receipt-level totals only. Unreadable answers count as inventing nothing,"
+        " so a low rate means little when few answers are valid.",
+    ]
     out = {
         "split": split,
         "n": len(rows),

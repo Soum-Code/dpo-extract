@@ -114,16 +114,16 @@ Field micro-F1 on the 86 dev receipts, measured during training with the merged 
 | SFT: grammar on minus off | +0.4 | 0.0 to +1.1 |
 | Few-shot base: grammar on minus off | +5.7 | +3.8 to +7.9 |
 
-All are Q4_K_M files run with llama.cpp, and every row in the second table uses the grammar unless it says otherwise. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. The full tables, including F16 runs, are in [results/test.md](results/test.md).
+All are Q4_K_M files run with llama.cpp, and every row in the second table uses the grammar unless it says otherwise. F1 counts every wrong, missing and invented value; "exact receipt" means every field is right. The trained models were scored on a T4 GPU and the baselines on Kaggle CPUs; accuracy on the laptop CPU was not measured. The full tables, including F16 runs, are in [results/test.md](results/test.md).
 
 - **After fine-tuning the grammar hardly matters.** It helps the base model a lot, but the SFT model already writes valid JSON 99% of the time.
 - **Shrinking to 4 bits costs some accuracy.** The loss is clear for DPO (-0.9, interval -1.9 to -0.1) and SFT-continued (-1.6, -2.9 to -0.4), but not for SFT (-0.5, -2.0 to +1.5).
-- **Most of DPO's small lead comes from that loss.** At F16, DPO minus SFT-continued is only +0.1 (-0.9 to +1.2). This check was added after the test scores were seen.
+- **DPO's small lead is fragile.** At F16 it is only +0.1 (-0.9 to +1.2), though the change between Q4 and F16 is itself within noise (+0.6, -0.7 to +2.2). Leaving out one receipt (`train-584`), where SFT-continued ran out of output tokens, cuts the Q4 lead from +0.7 to +0.5. These checks were added after the test scores were seen.
 - **NuExtract was not fine-tuned here,** and was never told that `38.636` means 38,636. In the "copied as text" row it copies each amount as printed and this project's number rules convert it, which is the fairer comparison.
 
 ### What the SFT model still gets wrong
 
-120 of the 299 readable test answers contain an error. Claude read 30 of them, picked at random:
+120 of the 299 readable test answers contain an error. Claude read 30 of them, picked at random ([list](results/error_review.json)):
 
 | Kind of error | Receipts |
 |---|---|
@@ -142,7 +142,7 @@ SFT model, Q4_K_M, Ryzen 7 8840HS, 8 CPU threads, 30 dev receipts:
 |---|---|---|
 | 9.9 s | 19.9 s | 10.9 |
 
-Tokens per second includes reading the prompt. Other programs were using about 15-25% of the CPU just before the run, so a quiet laptop may be faster.
+Tokens per second includes reading the prompt. These receipts are shorter than usual (median 107 output tokens, against 129 on the test set), so expect typical receipts to take somewhat longer. Other programs were using about 15-25% of the CPU just before the run, so a quiet laptop may be faster.
 
 ## Dev results (86 receipts)
 
@@ -190,13 +190,13 @@ python kaggle/push.py evaluate --splits dev,test --runs sft,dpo,sft-continued,sf
 uv run python scripts/report.py --split test
 ```
 
-Copy the evaluation output's `results/` folder here before the last command. To rebuild the data, run `scripts/build_cord.py` (add `--with pyarrow --with huggingface-hub` to `uv run`), then `scripts/build_synth.py`.
+The evaluate command scores only the trained models. Leave out `--runs` to rerun the baselines too; otherwise the report uses the saved baseline predictions in `results/`. Copy the evaluation output's `results/` folder here before the last command. To rebuild the data, run `scripts/build_cord.py` (add `--with pyarrow --with huggingface-hub` to `uv run`), then `scripts/build_synth.py`.
 
 ## How the comparison is kept fair
 
 - **Real test data:** 300 [CORD](https://github.com/clovaai/cord) receipts. Repeated texts are removed and near-duplicates never cross splits. Synthetic receipts are used only for training.
 - **Preference pairs:** chosen is the correct answer. Rejected is the SFT model's own output that fits the schema but has a wrong value. At most 20% of pairs may use broken JSON instead.
-- **Control:** SFT-continued sees the same prompts, correct answers and number of steps as DPO.
+- **Control:** SFT-continued sees the same prompts, correct answers and number of steps as DPO. The pairs and training logs are in [results/train](results/train/).
 - **Pair rule fixed in advance:** at least 500 distinct content-error pairs, otherwise the result stops at SFT. It failed with 336.
 - **Rule fixed in advance:** DPO "helped" only if the 95% paired bootstrap interval against SFT-continued is above zero.
 - **Label noise:** in a check of 50 test receipts, 9 of 713 labelled values were disputable (1.3%). Smaller differences than that mean little.
